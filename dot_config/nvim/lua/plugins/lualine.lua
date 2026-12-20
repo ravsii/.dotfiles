@@ -34,6 +34,16 @@ vim.pack.add({
   "https://github.com/bwpge/lualine-pretty-path",
 })
 
+local function word_count()
+  if vim.bo.filetype ~= "text" and vim.bo.filetype ~= "markdown" then
+    return ""
+  end
+
+  local stats = vim.fn.wordcount()
+  local count = stats.visual_words or stats.words
+  return count .. (count == 1 and " word" or " words")
+end
+
 require("lualine").setup({
   options = {
     section_separators = { left = "", right = "" },
@@ -49,7 +59,7 @@ require("lualine").setup({
     lualine_a = { { "mode", fmt = function(res) return res:sub(1, 1) end } },
     lualine_b = { { "branch" }, { function() return "|" end, padding = 0 }, { "pretty_path" } },
     lualine_c = { { "diagnostics" }, { "lsp_status" } },
-    lualine_x = { { "filetype" }, { "encoding" } },
+    lualine_x = { { word_count }, { "filetype" }, { "encoding" } },
     lualine_y = { { "location" } },
     lualine_z = { { "progress" } },
   },
