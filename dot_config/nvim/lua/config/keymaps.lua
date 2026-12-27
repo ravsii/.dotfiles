@@ -51,11 +51,14 @@ map("v", "<leader>S", ":'<,'>sort!<CR>", { noremap = true, silent = true, desc =
 map("n", "<S-h>", "<cmd>bprevious<cr>", { desc = "Prev Buffer" })
 map("n", "<S-l>", "<cmd>bnext<cr>", { desc = "Next Buffer" })
 
--- Clear search and stop snippet on escape
+-- Clear multicursors only in Normal mode so leaving Insert keeps them active.
 map({ "i", "n", "s" }, "<esc>", function()
   vim.cmd("noh")
+  if vim.fn.mode() == "n" then
+    vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+  end
   return "<esc>"
-end, { expr = true, desc = "Escape and Clear hlsearch" })
+end, { expr = true, desc = "Escape and Clear Search and Multicursors" })
 
 -- https://github.com/mhinz/vim-galore#saner-behavior-of-n-and-n
 map("n", "n", "'Nn'[v:searchforward].'zv'", { expr = true, desc = "Next Search Result" })
