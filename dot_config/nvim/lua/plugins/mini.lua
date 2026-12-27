@@ -19,7 +19,6 @@ local function ai_whichkey(opts)
     { "d", desc = "digit(s)" },
     { "e", desc = "CamelCase / snake_case" },
     { "f", desc = "function" },
-    { "g", desc = "entire file" },
     { "i", desc = "indent" },
     { "o", desc = "block, conditional, loop" },
     { "q", desc = "quote `\"'" },
@@ -32,20 +31,7 @@ local function ai_whichkey(opts)
   ---@type wk.Spec[]
   local ret = { mode = { "o", "x" } }
 
-  ---@type table<string, string>
-  local mappings = vim.tbl_extend("force", {}, {
-    around = "a",
-    inside = "i",
-    around_next = "an",
-    inside_next = "in",
-    around_last = "al",
-    inside_last = "il",
-  }, opts.mappings or {})
-
-  mappings.goto_left = nil
-  mappings.goto_right = nil
-
-  for name, prefix in pairs(mappings) do
+  for name, prefix in pairs(opts.mappings) do
     local group = name:gsub("^around_", ""):gsub("^inside_", "")
     ret[#ret + 1] = { prefix, group = group }
     for _, obj in ipairs(objects) do
@@ -74,6 +60,14 @@ require("mini.pairs").setup({
 local ai = require("mini.ai")
 local ai_opts = {
   n_lines = 500,
+  mappings = {
+    around = "a",
+    inside = "i",
+    around_next = "aN",
+    inside_next = "iN",
+    around_last = "aL",
+    inside_last = "iL",
+  },
   custom_textobjects = {
     o = ai.gen_spec.treesitter({
       a = { "@block.outer", "@conditional.outer", "@loop.outer" },
